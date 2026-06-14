@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DESMU — Révisions QCM</title>
+<style>
+  :root {
+    --font-display: 'Georgia', serif;
+    --font-body: system-ui, -apple-system, sans-serif;
+    --font-mono: 'Courier New', monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.18s ease;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-hover: #1e2530;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #484f58;
+    --accent: #388bfd;
+    --accent-soft: #1c2d4a;
+    --correct: #3fb950;
+    --correct-soft: #122820;
+    --correct-border: #238636;
+    --wrong: #f85149;
+    --wrong-soft: #2d1114;
+    --wrong-border: #da3633;
+    --partial: #d29922;
+    --partial-soft: #2e2107;
+    --partial-border: #9e6a03;
+    --badge-bg: #21262d;
+    --btn-primary: #238636;
+    --btn-primary-hover: #2ea043;
+    --btn-secondary: #21262d;
+    --btn-secondary-hover: #30363d;
+    --annot-good-bg: #0d2818;
+    --annot-good-border: #238636;
+    --annot-bad-bg: #2d1114;
+    --annot-bad-border: #da3633;
+    --annot-label-good: #3fb950;
+    --annot-label-bad: #f85149;
+    --error-card-bg: #1a1012;
+    --error-chip-wrong-bg: #2d1114;
+    --error-chip-wrong-text: #f85149;
+    --error-chip-right-bg: #0d2818;
+    --error-chip-right-text: #3fb950;
+    --error-note-bg: #1e1508;
+    --error-note-text: #d29922;
+    --progress-track: #21262d;
+  }
+
+  [data-theme="light"] {
+    --bg: #f6f8fa;
+    --bg-card: #ffffff;
+    --bg-hover: #f0f3f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --text-muted: #636c76;
+    --text-dim: #aaaaaa;
+    --accent: #0969da;
+    --accent-soft: #dbeafe;
+    --correct: #1a7f37;
+    --correct-soft: #dafbe1;
+    --correct-border: #2da44e;
+    --wrong: #cf222e;
+    --wrong-soft: #ffebe9;
+    --wrong-border: #d1242f;
+    --partial: #9a6700;
+    --partial-soft: #fff8c5;
+    --partial-border: #d4a72c;
+    --badge-bg: #eaeef2;
+    --btn-primary: #2da44e;
+    --btn-primary-hover: #2c974b;
+    --btn-secondary: #f6f8fa;
+    --btn-secondary-hover: #eaeef2;
+    --annot-good-bg: #dafbe1;
+    --annot-good-border: #2da44e;
+    --annot-bad-bg: #ffebe9;
+    --annot-bad-border: #d1242f;
+    --annot-label-good: #1a7f37;
+    --annot-label-bad: #cf222e;
+    --error-card-bg: #fff5f5;
+    --error-chip-wrong-bg: #ffebe9;
+    --error-chip-wrong-text: #cf222e;
+    --error-chip-right-bg: #dafbe1;
+    --error-chip-right-text: #1a7f37;
+    --error-note-bg: #fff8c5;
+    --error-note-text: #9a6700;
+    --progress-track: #eaeef2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+  /* ── Header ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg-card); border-bottom: 1px solid var(--border);
+    padding: 0 1rem; display: flex; align-items: center;
+    justify-content: space-between; height: 56px; gap: 1rem;
+  }
+  .logo { font-family: var(--font-display); font-size: 1.15rem; font-weight: bold; letter-spacing: 0.03em; color: var(--text); white-space: nowrap; }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    background: var(--btn-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); width: 36px; height: 36px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    transition: background var(--transition); flex-shrink: 0; position: relative;
+  }
+  .icon-btn:hover { background: var(--btn-secondary-hover); }
+  .badge-count {
+    position: absolute; top: -5px; right: -5px;
+    background: var(--wrong); color: #fff; font-size: 10px; font-weight: 700;
+    border-radius: 99px; min-width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center; padding: 0 3px;
+    display: none;
+  }
+
+  /* ── Layout ── */
+  main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 0.4rem; padding: 0.6rem 1.1rem; border-radius: var(--radius-sm);
+    font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none;
+    transition: background var(--transition), opacity var(--transition); white-space: nowrap;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-primary { background: var(--btn-primary); color: #fff; }
+  .btn-primary:hover { background: var(--btn-primary-hover); }
+  .btn-secondary { background: var(--btn-secondary); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--btn-secondary-hover); }
+  .btn-full { width: 100%; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-danger { background: var(--wrong-soft); color: var(--wrong); border: 1px solid var(--wrong-border); }
+  .btn-danger:hover { opacity: 0.8; }
+
+  /* ── HOME ── */
+  #screen-home h1 { font-family: var(--font-display); font-size: clamp(1.4rem,4vw,1.9rem); margin-bottom: 0.25rem; line-height: 1.25; }
+  #screen-home .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+  .section-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.75rem; }
+
+  .random-box {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.25rem 1.25rem 1rem; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.85rem;
+  }
+  .random-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .random-row label { font-size: 0.92rem; color: var(--text-muted); white-space: nowrap; }
+  .random-row input[type="number"] {
+    width: 70px; padding: 0.4rem 0.6rem; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 0.95rem; font-family: var(--font-mono); text-align: center;
+  }
+  .random-row input[type="number"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .total-hint { font-size: 0.8rem; color: var(--text-dim); }
+
+  .categories-grid { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 2rem; }
+  .cat-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 1.1rem; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: background var(--transition), border-color var(--transition);
+    gap: 0.75rem; text-align: left; width: 100%; color: var(--text);
+  }
+  .cat-card:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .cat-card-left { flex: 1; min-width: 0; }
+  .cat-name { font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+  .cat-count { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .cat-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .cat-mini-stats { display: flex; gap: 6px; align-items: center; }
+  .mini-badge {
+    font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  }
+  .mini-badge-good { background: var(--correct-soft); color: var(--correct); border: 1px solid var(--correct-border); }
+  .mini-badge-bad { background: var(--wrong-soft); color: var(--wrong); border: 1px solid var(--wrong-border); }
+  .cat-arrow { color: var(--text-dim); font-size: 1rem; }
+
+  /* ── QUIZ ── */
+  #screen-quiz { display: none; }
+  .quiz-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .quiz-meta { flex: 1; }
+  .quiz-category { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.1rem; }
+  .quiz-progress-text { font-size: 0.82rem; color: var(--text-muted); }
+  .progress-bar-track { height: 3px; background: var(--progress-track); border-radius: 99px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+
+  .question-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.4rem 1.25rem 1.25rem; margin-bottom: 1rem;
+  }
+  .question-type-badge {
+    display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--badge-bg); color: var(--text-muted); padding: 0.2rem 0.55rem; border-radius: 99px; margin-bottom: 0.85rem;
+  }
+  .question-text { font-size: 1rem; line-height: 1.55; margin-bottom: 1.25rem; color: var(--text); }
+  .options-list { display: flex; flex-direction: column; gap: 0.55rem; }
+  .option-btn {
+    width: 100%; text-align: left; padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 0.92rem; line-height: 1.45; cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+    display: flex; align-items: flex-start; gap: 0.7rem;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .option-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .opt-letter { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--text-dim); min-width: 18px; margin-top: 0.1rem; flex-shrink: 0; }
+  .option-btn.selected .opt-letter { color: var(--accent); }
+  .opt-text { flex: 1; }
+  .opt-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+  .option-btn.result-correct { border-color: var(--correct-border) !important; background: var(--correct-soft) !important; }
+  .option-btn.result-correct .opt-letter { color: var(--correct); }
+  .option-btn.result-wrong { border-color: var(--wrong-border) !important; background: var(--wrong-soft) !important; }
+  .option-btn.result-wrong .opt-letter { color: var(--wrong); }
+  .option-btn.result-missed { border-color: var(--partial-border) !important; background: var(--partial-soft) !important; }
+  .option-btn.result-missed .opt-letter { color: var(--partial); }
+  .option-btn:disabled { cursor: default; }
+
+  .correction-box {
+    border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-size: 0.88rem;
+    line-height: 1.5; display: none; margin-top: 0.4rem;
+  }
+  .correction-box.show { display: block; }
+  .correction-box.all-correct { background: var(--correct-soft); border: 1px solid var(--correct-border); color: var(--correct); }
+  .correction-box.partial { background: var(--partial-soft); border: 1px solid var(--partial-border); color: var(--partial); }
+  .correction-box.all-wrong { background: var(--wrong-soft); border: 1px solid var(--wrong-border); color: var(--wrong); }
+  .correction-box strong { font-weight: 700; }
+
+  /* ── ANNOTATION PANEL ── */
+  .annotation-panel {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.1rem 1.25rem; margin-bottom: 1rem; display: none;
+  }
+  .annotation-panel.visible { display: block; }
+  .annot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; }
+  .annot-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .annot-saved-tag {
+    font-size: 0.72rem; color: var(--correct); font-weight: 600;
+    background: var(--correct-soft); border: 1px solid var(--correct-border);
+    padding: 2px 8px; border-radius: 99px; display: none;
+  }
+  .annot-saved-tag.show { display: inline-flex; }
+  .annot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  @media(max-width:540px) { .annot-cols { grid-template-columns: 1fr; } }
+  .annot-col label {
+    display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.4rem;
+  }
+  .annot-col.good label { color: var(--annot-label-good); }
+  .annot-col.bad label { color: var(--annot-label-bad); }
+  .annot-col textarea {
+    width: 100%; min-height: 80px; border-radius: var(--radius-sm); padding: 0.55rem 0.7rem;
+    font-size: 0.85rem; line-height: 1.45; font-family: var(--font-body);
+    color: var(--text); resize: vertical; border: 1.5px solid var(--border);
+    transition: border-color var(--transition); background: var(--bg);
+  }
+  .annot-col.good textarea { border-left: 3px solid var(--correct-border); background: var(--annot-good-bg); }
+  .annot-col.bad textarea { border-left: 3px solid var(--wrong-border); background: var(--annot-bad-bg); }
+  .annot-col textarea:focus { outline: none; border-color: var(--accent); }
+  .annot-actions { display: flex; justify-content: flex-end; margin-top: 0.6rem; }
+
+  /* ── QUIZ ACTIONS ── */
+  .quiz-actions { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+  .quiz-actions .btn { padding: 0.75rem 1rem; font-size: 0.95rem; }
+
+  /* ── ERRORS SCREEN ── */
+  #screen-errors { display: none; }
+  .errors-header { margin-bottom: 1.5rem; }
+  .errors-header h2 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.25rem; }
+  .errors-header p { color: var(--text-muted); font-size: 0.9rem; }
+  .errors-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; gap: 0.75rem; flex-wrap: wrap; }
+  .errors-filter-label { font-size: 0.8rem; color: var(--text-muted); }
+  .filter-tabs { display: flex; gap: 4px; }
+  .filter-tab {
+    font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 99px;
+    border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer;
+    transition: all var(--transition);
+  }
+  .filter-tab.active { background: var(--badge-bg); color: var(--text); border-color: var(--text-dim); }
+  .error-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+  }
+  .error-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+  .error-cat-badge { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .error-q-num { font-size: 0.72rem; color: var(--text-dim); }
+  .error-q-text { font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.75rem; color: var(--text); }
+  .error-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.6rem; }
+  .error-chip {
+    font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 99px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chip-wrong { background: var(--error-chip-wrong-bg); color: var(--error-chip-wrong-text); }
+  .chip-right { background: var(--error-chip-right-bg); color: var(--error-chip-right-text); }
+  .error-notes { display: flex; flex-direction: column; gap: 5px; }
+  .error-note {
+    font-size: 0.82rem; padding: 0.45rem 0.7rem; border-radius: var(--radius-sm); line-height: 1.45;
+    display: flex; gap: 6px; align-items: flex-start;
+  }
+  .error-note-bad { background: var(--wrong-soft); color: var(--wrong); border-left: 3px solid var(--wrong-border); }
+  .error-note-good { background: var(--correct-soft); color: var(--correct); border-left: 3px solid var(--correct-border); }
+  .error-note-label { font-weight: 700; flex-shrink: 0; }
+  .errors-empty { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+  .errors-empty .big-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+  /* ── END ── */
+  #screen-end { display: none; }
+  .end-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.5rem; text-align: center; }
+  .end-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .end-card h2 { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .end-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .end-score { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; }
+  .end-score-item { text-align: center; }
+  .end-score-num { font-size: 2rem; font-weight: 700; }
+  .end-score-num.good { color: var(--correct); }
+  .end-score-num.bad { color: var(--wrong); }
+  .end-score-num.partial { color: var(--partial); }
+  .end-score-lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+  .end-btn-group { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ── Responsive ── */
+  @media(max-width:480px) {
+    header { padding: 0 0.75rem; }
+    main { padding: 1.1rem 0.75rem 3.5rem; }
+    .option-btn { padding: 0.75rem 0.85rem; font-size: 0.875rem; }
+    .question-card { padding: 1.1rem 1rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DES<span>MU</span> — QCM</div>
+  <div class="header-right">
+    <button class="icon-btn" id="errorsBtn" title="Mes erreurs" onclick="openErrors()">
+      ✗ <span class="badge-count" id="errorBadge">0</span>
+    </button>
+    <button class="icon-btn" id="themeToggle" title="Changer le thème">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <div id="screen-home">
+    <h1>Révisions aux partiels</h1>
+    <p class="subtitle">Médecine d'Urgence — Questions à choix multiples</p>
+
+    <div class="section-label">Tirage aléatoire — toutes catégories</div>
+    <div class="random-box">
+      <div class="random-row">
+        <label for="randomCount">Nombre de questions :</label>
+        <input type="number" id="randomCount" min="1" value="10">
+        <span class="total-hint" id="totalHint"></span>
+      </div>
+      <button class="btn btn-primary btn-full" id="startRandomBtn">🎲 Lancer le tirage aléatoire</button>
+    </div>
+
+    <div class="section-label">Par catégorie</div>
+    <div class="categories-grid" id="categoriesGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz">
+    <div class="quiz-header">
+      <button class="btn btn-secondary" id="backBtn" style="padding:0.45rem 0.75rem;font-size:0.85rem;">← Retour</button>
+      <div class="quiz-meta">
+        <div class="quiz-category" id="quizCategory"></div>
+        <div class="quiz-progress-text" id="quizProgressText"></div>
+      </div>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-type-badge" id="questionTypeBadge">QCM</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="correction-box" id="correctionBox"></div>
+    </div>
+
+    <!-- ANNOTATION PANEL -->
+    <div class="annotation-panel" id="annotPanel">
+      <div class="annot-header">
+        <span class="annot-title">✏ Mes annotations</span>
+        <span class="annot-saved-tag" id="annotSavedTag">✓ Enregistré</span>
+      </div>
+      <div class="annot-cols">
+        <div class="annot-col good">
+          <label>✓ Bonne(s) réponse(s) — pourquoi ?</label>
+          <textarea id="annotGood" placeholder="Ce qu'il faut retenir sur les bonnes réponses…"></textarea>
+        </div>
+        <div class="annot-col bad">
+          <label>✗ Mon erreur — pourquoi ?</label>
+          <textarea id="annotBad" placeholder="Pourquoi j'ai fait cette erreur, ce que je confondais…"></textarea>
+        </div>
+      </div>
+      <div class="annot-actions">
+        <button class="btn btn-primary" onclick="saveAnnotation()" style="font-size:0.85rem;padding:0.5rem 1rem;">Enregistrer</button>
+      </div>
+    </div>
+
+    <div class="quiz-actions">
+      <button class="btn btn-primary btn-full" id="validateBtn" disabled>Valider ma réponse</button>
+      <button class="btn btn-secondary btn-full" id="nextBtn" style="display:none">Question suivante →</button>
+    </div>
+  </div>
+
+  <!-- ERRORS -->
+  <div id="screen-errors">
+    <div class="errors-header">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
+        <button class="btn btn-secondary" onclick="closeErrors()" style="padding:0.45rem 0.75rem;font-size:0.85rem;">← Retour</button>
+        <h2 style="margin:0">Mes erreurs</h2>
+      </div>
+      <p id="errorsSubtitle"></p>
+    </div>
+    <div class="errors-toolbar">
+      <div class="filter-tabs" id="filterTabs"></div>
+      <button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px" onclick="confirmClearErrors()">🗑 Tout effacer</button>
+    </div>
+    <div id="errorsList"></div>
+  </div>
+
+  <!-- END -->
+  <div id="screen-end">
+    <div class="end-card">
+      <div class="end-icon" id="endIcon">✅</div>
+      <h2>Série terminée !</h2>
+      <div class="end-score" id="endScore"></div>
+      <p id="endMessage"></p>
+      <div class="end-btn-group">
+        <button class="btn btn-secondary" onclick="openErrors()">Voir mes erreurs ✗</button>
+        <button class="btn btn-primary" id="restartBtn">Retour à l'accueil</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ════════════════════════════════════
+//  DONNÉES QCM ORIGINALES
+// ════════════════════════════════════
+const questionsData = [
+  { category:"SEPSIS", text:"Question 1 - Depuis 2016 et le consensus Sepsis-3, les cas suivants correspondent à la définition de sepsis.", options:[{text:"Une infection avec un qSOFA > 2",correct:false},{text:"Une infection avec une insuffisance rénale aiguë sévère",correct:true},{text:"Une infection avec une hypotension artérielle nécessitant l'introduction de vasopresseurs et une hyperlactatémie",correct:true},{text:"Une infection associée à une hyperlactatémie",correct:false},{text:"Une infection associée à une hypotension artérielle",correct:false}]},
+  { category:"SEPSIS", text:"Question 2 - Lesquelles des variables suivantes font partie du score qSOFA ?", options:[{text:"Pression artérielle",correct:true},{text:"Lactate",correct:false},{text:"Score de Glasgow",correct:true},{text:"Fréquence respiratoire",correct:true},{text:"Fréquence cardiaque",correct:false}]},
+  { category:"SEPSIS", text:"Question 3 - Quel est le remplissage vasculaire recommandé devant un choc septique ?", options:[{text:"30 ml/kg le plus vite possible",correct:false},{text:"500 mL de colloïdes en 3 heures",correct:false},{text:"Cristalloïdes équilibrés (Ringer lactate) ou sérum physiologique",correct:true},{text:"1 litre de cristalloïdes en 1 h",correct:false},{text:"30 ml/kg de cristalloïdes en 3 heures",correct:true}]},
+  { category:"SEPSIS", text:"Question 4 - Face à un patient en sepsis, sans choc :", options:[{text:"Il faut confirmer l'origine infectieuse avant d'administrer des antibiotiques",correct:false},{text:"Il faut toujours associer deux antibiotiques",correct:false},{text:"Il faut administrer une antibiothérapie au plus vite, une fois les prélèvements faits",correct:true},{text:"Sans étiologie évidente, une association C3G et aminoside est adaptée pour la suspicion d'infection communautaire",correct:true},{text:"Il faut éviter les combinaisons si possible, en particulier devant une neutropénie",correct:true}]},
+  { category:"SEPSIS", text:"Question 5 - En cas de choc septique :", options:[{text:"Il faut viser une pression artérielle moyenne de 65 mmHg",correct:true},{text:"Il faut attendre 3 heures et la fin du remplissage recommandé avant de penser à administrer des amines",correct:false},{text:"Il faut réévaluer la perfusion du malade dans les 6 heures via échocardiographie, contrôle du lactate et clinique",correct:true},{text:"Il faut viser une pression artérielle systolique de 90 mmHg",correct:false},{text:"La noradrénaline est l'amine de choix dans le choc septique",correct:true}]},
+  { category:"HEMORRAGIE DIGESTIVE", text:"Question 1 - Concernant l'épidémiologie des hémorragies digestives, quelles sont les affirmations justes ?", options:[{text:"Une hémorragie du grêle est une hémorragie digestive haute",correct:false},{text:"La cause principale d'hémorragie digestive est l'ulcère gastro-duodénal",correct:true},{text:"Les hémorragies digestives liées à l'hypertension portale représentent plus de 10 % des hémorragies digestives hautes en France",correct:true},{text:"Les diverticules coliques sont les premières causes d'hémorragie digestive basse en cas d'hémorragie abondante",correct:true},{text:"La mortalité des hémorragies digestives basses est supérieure à celle des hémorragies hautes",correct:false}]},
+  { category:"HEMORRAGIE DIGESTIVE", text:"Question 2 - Concernant les hémorragies digestives, quelles sont les affirmations justes ?", options:[{text:"Le choc initial est un facteur pronostique important",correct:true},{text:"Une hémorragie abondante est toujours active et réciproquement",correct:false},{text:"Les critères cliniques d'appréciation de l'abondance d'une hémorragie digestive sont spécifiques à ce type d'hémorragie",correct:false},{text:"L'abondance d'une hémorragie s'apprécie initialement avant tout sur l'hémoglobinémie",correct:false},{text:"Le terrain est un facteur pronostique majeur des hémorragies digestives",correct:true}]},
+  { category:"HEMORRAGIE DIGESTIVE", text:"Question 3 - Concernant les hémorragies digestives, quelles sont les affirmations justes ?", options:[{text:"La mise en route du traitement vasoactif est indiquée le plus tôt possible en cas d'hémorragie liée à l'hypertension portale",correct:true},{text:"La durée de traitement des IPP à forte dose est de 5 jours s'il s'agit d'un ulcère hémorragique",correct:false},{text:"Une hémorragie par rupture de VO justifie la mise en route systématique d'un traitement antibiotique",correct:true},{text:"Il est recommandé d'attendre les résultats de l'endoscopie pour poser l'indication des IPP à forte dose par voie IV",correct:false},{text:"Un caillot adhérent sans hémorragie active est l'équivalent pronostique d'un ulcère avec tache hémorragique",correct:true}]},
+  { category:"HEMORRAGIE DIGESTIVE", text:"Question 4 - Concernant la prise en charge des hémorragies digestives, quelles sont les affirmations justes ?", options:[{text:"Une voie veineuse centrale est justifiée en cas d'hémorragie abondante",correct:false},{text:"L'endoscopie est recommandée dans les 12 premières heures en cas d'hémorragie a priori ulcéreuse",correct:false},{text:"L'endoscopie est recommandée dans les 12 premières heures en cas d'hémorragie a priori variqueuse",correct:true},{text:"Une transfusion doit être effectuée chez un insuffisant respiratoire si l'hémoglobinémie est inférieure à 10 g/100 mL",correct:false},{text:"L'érythromycine est aussi efficace que les lavages gastriques pour préparer l'estomac à l'endoscopie",correct:true}]},
+  { category:"HEMORRAGIE DIGESTIVE", text:"Question 5 - Concernant les hémorragies digestives basses, quelles sont les affirmations justes ?", options:[{text:"La coloscopie est effectuée au mieux après un wash-out (préparation colique intense)",correct:true},{text:"La performance diagnostique du scanner est désormais supérieure à 80 %",correct:true},{text:"La colite ischémique s'accompagne de douleurs abdominales",correct:true},{text:"La diverticulose colique hémorragique s'accompagne de douleurs abdominales",correct:false},{text:"L'artériographie est justifiée dans la plupart des échecs de la coloscopie à faire un diagnostic de l'origine du saignement",correct:false}]},
+  { category:"ANAPHYLAXIE", text:"Question 1 - Concernant les traitements de l'exacerbation aiguë d'asthme", options:[{text:"Les corticoïdes sont administrés par voie inhalée",correct:false},{text:"Les antibiotiques sont systématiques en cas de fièvre concomitante à la crise d'asthme",correct:false},{text:"Les corticoïdes peuvent être administrés par voie orale",correct:true},{text:"le sulfate de magnésium par voie inhalée peut être utilisé dans les formes sévères",correct:false},{text:"Le salbutamol doit être administré par voie intraveineuse dès que le patient est hypercapnique",correct:false}]},
+  { category:"ANAPHYLAXIE", text:"Question 2 - Concernant le diagnostic clinique de l'anaphylaxie", options:[{text:"Il s'agit d'une installation aiguë avec au moins une atteinte respiratoire ou une hypotension artérielle ou des signes de mauvaise perfusion",correct:true},{text:"Les manifestations cutanéo-muqueuses ne constituent pas une anaphylaxie",correct:true},{text:"Il s'agit d'une pathologie qui évolue lentement",correct:false},{text:"Les critères cliniques sont définis par la classification de Ring et Messmer",correct:false},{text:"On peut également parler d'anaphylaxie si au moins deux signes sont présents parmi atteinte cutanéo-muqueuse, atteinte respiratoire, hypotension artérielle, atteinte neurologique",correct:true}]},
+  { category:"ANAPHYLAXIE", text:"Question 3 - La prise en charge thérapeutique d'un œdème de Quincke en préhospitalier consiste en :", options:[{text:"La grossesse contre-indique l'utilisation d'adrénaline",correct:false},{text:"L'injection se fait sur la face interne de la cuisse",correct:false},{text:"L'impossibilité d'utiliser le stylo auto-injectable à travers les vêtements",correct:false},{text:"Appel du centre de réception et régulation des appels",correct:true},{text:"Utilisation d'un stylo auto-injectable d'adrénaline par l'entourage",correct:true}]},
+  { category:"ANAPHYLAXIE", text:"Question 4 - La prise en charge thérapeutique par le SMUR d'un choc anaphylactique consiste en :", options:[{text:"Dose unitaire maximale d'adrénaline 0,5 mg",correct:true},{text:"L'adrénaline en IV a un effet arythmogène",correct:true},{text:"Une seule injection d'adrénaline en IM",correct:false},{text:"La voie IV peut être utilisée en cas d'ACR sur choc anaphylactique",correct:true},{text:"Un relais d'adrénaline en IVSE est systématique",correct:false}]},
+  { category:"ANAPHYLAXIE", text:"Question 5 - Concernant la physiopathologie de l'anaphylaxie", options:[{text:"Un seul contact avec l'allergène suffit à déclencher une réaction allergique",correct:false},{text:"Il s'agit uniquement de mécanismes immunologiques",correct:false},{text:"Il s'agit d'une réaction d'hypersensibilité à IgE",correct:true},{text:"Après le contact avec l'allergène, la réaction allergique peut avoir lieu dans les minutes ou les heures qui suivent",correct:true},{text:"La prise en charge initiale dépend du mécanisme physiopathologique",correct:false}]},
+  { category:"SCA ST+", text:"Question 1 - L'ECG, en cas de douleur thoracique, doit :", options:[{text:"comporter 18 (ou 17) dérivations",correct:true},{text:"être réalisé et interprété dans les 20 minutes après le premier contact médical",correct:false},{text:"être comparé à un tracé antérieur pour affirmer le diagnostic de SCA ST +",correct:false},{text:"être répété avant toute décision thérapeutique",correct:true}]},
+  { category:"SCA ST+", text:"Question 2 - Une hémorragie cérébrale complique un traitement fibrinolytique (pour SCA ST +) dans environ :", options:[{text:"1 % des cas",correct:true},{text:"3,5 % des cas",correct:false},{text:"20 % des cas",correct:false},{text:"5 % des cas",correct:false},{text:"10 % des cas",correct:false}]},
+  { category:"SCA ST+", text:"Question 3 - Concernant la mortalité de l'infarctus aigu du myocarde :", options:[{text:"est multipliée par 10-15 en cas de choc cardiogénique",correct:false},{text:"est réduite par le traitement anticoagulant",correct:false},{text:"est de l'ordre de 5 % dans la \"vraie vie\"",correct:true},{text:"est en constante diminution depuis 20 ans",correct:true},{text:"est réduite par le recours à la thrombolyse",correct:true}]},
+  { category:"SCA ST+", text:"Question 4 - Le traitement idéal des SCA ST + comporte systématiquement (sauf contre-indication) :", options:[{text:"un antalgique morphinique",correct:false},{text:"de l'oxygène",correct:false},{text:"un anticoagulant",correct:true},{text:"de l'aspirine",correct:true},{text:"un second antiagrégant plaquettaire inhibiteur des P2Y12",correct:true}]},
+  { category:"SCA ST+", text:"Question 5 - Chez un homme de 55 ans avec un SCA ST + antérieur à 90 minutes du début de la douleur :", options:[{text:"la fibrinolyse est une bonne option",correct:true},{text:"l'angioplastie primaire est le seul traitement adapté",correct:true},{text:"la fibrinolyse est proscrite",correct:false},{text:"la fibrinolyse proscrit une angioplastie pendant 3 heures",correct:false},{text:"l'angioplastie primaire est une bonne option",correct:true}]},
+  { category:"SCA NST", text:"Question 1 - Quelles sont les étapes indispensables dans la prise en charge d'un SCA non ST+ ?", options:[{text:"évaluation de la probabilité clinique",correct:true},{text:"évaluation des délais d'orientation vers un centre de cardiologie interventionnelle",correct:true},{text:"évaluation des délais de revascularisation",correct:true},{text:"évaluation du risque pronostique",correct:true}]},
+  { category:"SCA NST", text:"Question 2 - Concernant la stratégie diagnostique « H0/H3 » dans le SCA non ST+", options:[{text:"un seul dosage de troponine est nécessaire si le patient a une douleur depuis plus de 2 heures",correct:false},{text:"le patient est reconvoqué aux urgences après sa sortie",correct:false},{text:"elle ne concerne que les troponines de haute sensibilité",correct:true},{text:"l'absence d'élévation de troponine doit faire rechercher un autre diagnostic",correct:true},{text:"en cas d'absence d'élévation de la troponine le patient ne peut sortir que si la douleur a disparu",correct:true}]},
+  { category:"SCA NST", text:"Question 3 - Quels sont les critères permettant de classer un SCA non ST+ à très haut risque ?", options:[{text:"un antécédent d'infarctus précoce",correct:false},{text:"des troubles du rythme graves",correct:true},{text:"un antécédent de diabète",correct:false},{text:"une instabilité hémodynamique",correct:true}]},
+  { category:"SCA NST", text:"Question 4 - Concernant les délais de revascularisation dans le SCA non ST+", options:[{text:"moins de 6 h en cas de SCA non ST+ à risque intermédiaire",correct:false},{text:"moins de 2 h en cas de SCA non ST+ à très haut risque",correct:true},{text:"difficiles à estimer en SMUR quel que soit le niveau de risque",correct:false},{text:"seulement estimés par le cardiologue",correct:false},{text:"dans les 24 h pour les SCA non ST+ à haut risque",correct:true}]},
+  { category:"SCA NST", text:"Question 5 - Les traitements pharmacologiques à mettre en œuvre pour les SCA non ST+ sont :", options:[{text:"les antalgiques en cas de douleur",correct:true},{text:"les inhibiteurs des P2Y12 dès que possible",correct:false},{text:"un dérivé nitré en cas de douleur thoracique persistante",correct:true},{text:"l'aspirine dès que possible",correct:true},{text:"le fondaparinux en 1ère intention comme anticoagulant",correct:true}]},
+  { category:"PÉRICARDITE", text:"Question 1 - Concernant la douleur de péricardite aiguë, quelles propositions sont vraies", options:[{text:"douleur majorée ou déclenchée par les mouvements respiratoires",correct:true},{text:"douleur majorée par le décubitus dorsal",correct:true},{text:"douleur thoracique reproduite par la palpation",correct:false},{text:"douleur soulagée par la position assise",correct:true},{text:"l'intensité moindre la différencie de la douleur d'infarctus",correct:false}]},
+  { category:"PÉRICARDITE", text:"Question 2 - Concernant le traitement de la péricardite aiguë virale, quelles sont les réponses justes ?", options:[{text:"l'activité physique est recommandée si elle atténue la douleur",correct:false},{text:"il repose sur l'aspirine à doses anti-agrégantes",correct:false},{text:"il est prescrit pour une durée de 15 jours",correct:true},{text:"l'association à de la colchicine réduit le risque de rechute",correct:true},{text:"il repose sur la corticothérapie",correct:false}]},
+  { category:"PÉRICARDITE", text:"Question 3 - Concernant la tamponnade cardiaque, quelles sont les réponses justes ?", options:[{text:"se traduit sur le plan ECG par des ondes T amples et symétriques de façon diffuse",correct:false},{text:"est une urgence thérapeutique",correct:true},{text:"se traduit échographiquement par un collapsus diastolique des cavités droites en expiration",correct:true},{text:"peut être drainée aux urgences",correct:true},{text:"complique dans 30% des cas une péricardite aiguë virale",correct:false}]},
+  { category:"PÉRICARDITE", text:"Question 4 - Concernant l'ECG d'une péricardite aiguë virale, quelles sont les réponses justes ?", options:[{text:"le sus-décalage du segment PQ est très caractéristique",correct:false},{text:"se présente classiquement comme un sus-décalage diffus du segment ST concave vers le haut",correct:true},{text:"peut montrer des troubles de la repolarisation dans un territoire coronaire",correct:true},{text:"varie selon le stade d'évolution de la péricardite aiguë",correct:true},{text:"le microvoltage est en faveur d'un épanchement abondant",correct:true}]},
+  { category:"IC/OAP", text:"Question 1 - Concernant l'épidémiologie de l'insuffisance cardiaque", options:[{text:"L'évolution naturelle est émaillée d'épisodes aigus marqués par une récupération incomplète",correct:true},{text:"La principale cause de décès est la mort subite par trouble du rythme auriculaire",correct:false},{text:"La prévalence de l'insuffisance cardiaque est en augmentation et en partie liée à l'augmentation de la survie post-IDM",correct:true},{text:"La cardiopathie ischémique est la première cause d'insuffisance cardiaque dans les pays industrialisés",correct:true},{text:"La mortalité est d'environ 4% à 5 ans avec un âge moyen au moment du décès proche de 80 ans",correct:false}]},
+  { category:"IC/OAP", text:"Question 2 - Concernant l'insuffisance cardiaque aiguë (ICA)", options:[{text:"Les 3 principaux facteurs déclenchants sont l'arythmie, l'infection et le SCA",correct:true},{text:"La principale cause d'une insuffisance cardiaque droite est l'embolie pulmonaire",correct:true},{text:"L'ICA hypertensive représente environ 40% des présentations cliniques du syndrome d'ICA (SICA)",correct:true},{text:"Tout asthme débutant chez le soixantenaire doit être considéré comme une insuffisance cardiaque jusqu'à preuve du contraire",correct:true},{text:"La turgescence jugulaire signe l'insuffisance cardiaque droite",correct:true}]},
+  { category:"IC/OAP", text:"Question 3 - Le bilan systématique de l'insuffisance cardiaque comprend la réalisation de :", options:[{text:"Un dosage des peptides natriurétiques",correct:true},{text:"Un échographie doppler rénale",correct:false},{text:"Une échocardiographie transthoracique",correct:true},{text:"Un ECG",correct:true},{text:"Une radiographie thoracique de profil",correct:false}]},
+  { category:"IC/OAP", text:"Question 4 - Concernant le traitement de l'insuffisance cardiaque aiguë :", options:[{text:"Le choc cardiogénique justifie l'introduction de dobutamine en première intention par l'urgentiste",correct:false},{text:"Le Lasilix® (furosémide) doit être introduit à la posologie de 20 à 40 mg chez le patient \"vierge\" de diurétique de l'anse",correct:true},{text:"Les patients les moins graves justifient d'une surveillance en UHCD < 24h avec consultation de contrôle ambulatoire dans un délai de 15 jours",correct:true},{text:"Les dérivés nitrés sont contre-indiqués en cas d'asthme",correct:false},{text:"Il faut préférer un mode de VNI en CPAP en cas d'hypercapnie et/ou d'acidose",correct:false}]},
+  { category:"IC/OAP", text:"Question 5 - Quels sont les signes d'imagerie en faveur du diagnostic d'insuffisance cardiaque aiguë ?", options:[{text:"Un épanchement pleural bilatéral",correct:true},{text:"Une FEVG visuelle altérée à l'échoscopie cardiaque",correct:true},{text:"Des lignes B de Kerley à l'échoscopie pleurale",correct:true},{text:"Une surcharge hilaire en aile de papillon sur la radiographie thoracique",correct:true},{text:"Une cardiomégalie",correct:true}]},
+  { category:"TROUBLES DU RYTHME", text:"Question 1 - Concernant la fibrillation atriale", options:[{text:"Les ondes P sont irrégulières",correct:false},{text:"La FC est toujours supérieure à 100 bpm",correct:true},{text:"Elle peut être déclenchée par une intoxication éthylique aiguë",correct:true},{text:"Les complexes QRS sont toujours fins",correct:false},{text:"En cas de BAV complet, l'espace RR est constant",correct:false}]},
+  { category:"TROUBLES DU RYTHME", text:"Question 2 - Quelles sont les complications de la fibrillation atriale ?", options:[{text:"L'insuffisance cardiaque aiguë",correct:true},{text:"La cardiopathie dilatée",correct:true},{text:"La douleur thoracique",correct:true},{text:"Les embolies systémiques",correct:true},{text:"Les embolies coronariennes",correct:true}]},
+  { category:"TROUBLES DU RYTHME", text:"Question 3 - Concernant le traitement de la fibrillation atriale", options:[{text:"Le traitement par héparine est nécessaire avant traitement par un anticoagulant direct par voie orale",correct:false},{text:"L'amiodarone peut réduire une FA",correct:true},{text:"La digoxine peut réduire une FA",correct:false},{text:"La prévention des embolies systémiques par anticoagulant est systématique",correct:true},{text:"Les anticoagulants directs par voie orale procurent moins de complications hémorragiques cérébrales que les AVK",correct:true}]},
+  { category:"TROUBLES DU RYTHME", text:"Question 4 - Concernant les tachycardies supraventriculaires", options:[{text:"Le principal mécanisme est la réentrée",correct:true},{text:"La réentrée nécessite deux voies de conduction rapide",correct:false},{text:"Les périodes réfractaires des deux voies doivent être différentes",correct:true},{text:"Les thérapeutiques médicamenteuses font appel aux inhibiteurs calciques de type dihydropyridines",correct:false},{text:"La réentrée est le plus souvent intra-nodale",correct:true}]},
+  { category:"TROUBLES DU RYTHME", text:"Question 5 - Concernant le syndrome de Wolff-Parkinson-White", options:[{text:"Le PR est compris entre 120 et 150 ms",correct:false},{text:"Il existe un risque de mort subite",correct:true},{text:"Peut se dégrader en FA",correct:true},{text:"Au cours d'un accès de tachycardie, l'onde P est toujours visible",correct:false},{text:"L'onde delta succède au QRS",correct:false}]},
+  { category:"HTA", text:"Question 1 - Dans les HTA sévères, quels sont les signes cliniques en faveur d'un retentissement viscéral devant faire craindre une urgence hypertensive ?", options:[{text:"Acouphènes",correct:false},{text:"Syndrome confusionnel",correct:true},{text:"Douleur thoracique",correct:true},{text:"Polyuro-polydipsie",correct:true},{text:"Céphalées matinales isolées",correct:false}]},
+  { category:"HTA", text:"Question 2 - Concernant l'HTA maligne", options:[{text:"Elle justifie l'instauration d'un traitement anti-hypertenseur IV",correct:true},{text:"Elle peut être définie comme une HTA sévère associée à une rétinopathie hypertensive",correct:true},{text:"L'objectif de TA des premières heures est une normalisation de la tension",correct:false},{text:"Elle peut se compliquer d'encéphalopathie hypertensive et de MAT",correct:true},{text:"Elle doit faire rechercher l'existence d'une HTA secondaire",correct:true}]},
+  { category:"HTA", text:"Question 3 - Le bilan d'une HTA sévère comprend :", options:[{text:"Un bilan d'hémolyse",correct:true},{text:"Un fond d'œil (FO)",correct:true},{text:"La réalisation d'un ECG",correct:true},{text:"Un ionogramme sanguin avec fonction rénale",correct:true},{text:"La réalisation systématique d'une imagerie cérébrale",correct:false}]},
+  { category:"HTA", text:"Question 4 - Concernant la prise en charge des urgences hypertensives :", options:[{text:"L'objectif est une baisse de la TA de 50% les premières heures",correct:false},{text:"Un anti-hypertenseur doit être instauré en cas de PAS > 220 mmHg en présence d'un AVC hémorragique",correct:true},{text:"Le labétalol et la nicardipine sont les molécules préférentiellement utilisées dans le contrôle tensionnel des urgences neurologiques",correct:true},{text:"Une dissection aortique justifie un objectif de TAS < 120 mmHg et une FC < 60 bpm",correct:true},{text:"L'OAP justifie l'instauration préférentielle de dérivés nitrés et diurétiques de l'anse",correct:true}]},
+  { category:"HTA", text:"Question 5 - Concernant l'HTA sévère isolée (sans signe de souffrance viscérale)", options:[{text:"Si le patient est diabétique, on introduira préférentiellement un thiazidique",correct:false},{text:"L'objectif est une normalisation de la tension avant la sortie des urgences",correct:false},{text:"Si le patient est insuffisant rénal, les IEC et BB sont à privilégier",correct:true},{text:"L'introduction d'un traitement anti-HTA PO est préférée à la voie IV",correct:true},{text:"En cas de bithérapie, on privilégiera l'association d'un IEC et ARA2",correct:false}]},
+  { category:"TRAUMATISME RACHIDIEN", text:"Question 1 - Concernant la lecture d'une radiologie du rachis, quelles sont les propositions justes ?", options:[{text:"Les corps vertébraux du rachis cervical sont approximativement de taille égale",correct:true},{text:"L'analyse des tissus est utile pour le diagnostic d'une fracture",correct:true},{text:"Il y a 5 lignes qui permettent de confirmer l'alignement du rachis sur la radio de profil du rachis cervical",correct:true},{text:"L'espace rétro-pharyngé est deux fois plus large que l'espace rétro-trachéal",correct:true},{text:"Les apophyses épineuses diminuent progressivement en taille de C1 à C7",correct:false}]},
+  { category:"TRAUMATISME RACHIDIEN", text:"Question 2 - Concernant les traumatismes du rachis cervical, quelles sont les propositions justes ?", options:[{text:"Le collier cervical permet de maintenir l'axe tête-épaules et doit toujours être rigide",correct:false},{text:"Les traumatismes du rachis cervical sont les traumatismes les plus fréquents",correct:true},{text:"En cas de signe de gravité, surtout neurologique, il faut immobiliser le patient par un collier rigide",correct:true},{text:"Des paresthésies d'un des deux membres supérieurs signent la présence d'une fracture",correct:false},{text:"Les conditions du traumatisme peuvent représenter un élément de gravité pour la prise en charge",correct:true}]},
+  { category:"TRAUMATISME RACHIDIEN", text:"Question 3 - Concernant les traumatismes du rachis dorso-lombaire, quelles sont les propositions justes ?", options:[{text:"La vitesse de l'accident entre en compte dans la gravité d'un traumatisme dorso-lombaire",correct:true},{text:"Pour tester la racine L2 on demande au patient de plier le genou",correct:false},{text:"Lors de la prise en charge d'un patient victime d'un traumatisme dorso-lombaire il est prioritaire de poser le diagnostic",correct:false},{text:"Le TDM du rachis peut être différé si le patient est contrôlé sur le plan antalgique et peut se mobiliser normalement",correct:true},{text:"Pour tester la racine L5 on demande au patient d'étendre son hallux",correct:true}]},
+  { category:"TRAUMATISME RACHIDIEN", text:"Question 4 - Concernant les traumatismes du rachis cervical (suite)", options:[{text:"L'immobilisation du rachis cervical doit toujours être rigide",correct:false},{text:"L'examen clinique et surtout neurologique doit s'effectuer avec le collier cervical en place",correct:true},{text:"Le collier cervical peut être retiré par le médecin urgentiste",correct:true},{text:"Le collier cervical peut être retiré par le médecin urgentiste avant le bilan radiologique",correct:true},{text:"Un mécanisme de distraction (pendu) contre-indique le retrait du collier cervical",correct:true}]},
+  { category:"TRAUMATISME THORACIQUE", text:"Question 1 - En Traumatologie thoracique, sont des éléments de gravité ?", options:[{text:"Une prise d'anticoagulant",correct:true},{text:"Âge supérieur à 65 ans",correct:true},{text:"Une pathologie pulmonaire préexistante",correct:true},{text:"Une pathologie rénale préexistante",correct:false},{text:"L'existence d'un traumatisme pénétrant",correct:true}]},
+  { category:"TRAUMATISME THORACIQUE", text:"Question 2 - Quels sont les éléments propres aux personnes âgées victimes d'un traumatisme thoracique ?", options:[{text:"Faible minéralisation osseuse",correct:true},{text:"Elasticité importante de la cage thoracique",correct:false},{text:"Lésions parenchymateuses plus fréquentes que chez le sujet jeune",correct:false},{text:"Lésions pariétales plus fréquentes",correct:true},{text:"Les fractures de côtes au-dessus de 3 sont un facteur de gravité",correct:true}]},
+  { category:"ORGANISATION INTRA HOSPITALIERE", text:"Concernant l'organisation de la salle des urgences vitales (SAUV)", options:[{text:"Une infirmière doit être dédiée au fonctionnement propre de la SAUV",correct:false},{text:"Tout le matériel de réanimation doit être présent dans une SAUV",correct:true},{text:"La SAUV est dans un service d'urgence le lieu d'accueil des patients en détresse vitale potentielle",correct:true},{text:"La SAUV est le lieu d'accueil des patients en détresse vitale existante",correct:true},{text:"La Salle d'accueil des urgences vitales (SAUV) peut être située dans un autre service que celui des urgences",correct:false}]},
+  { category:"ORGANISATION INTRA HOSPITALIERE", text:"Concernant les services des urgences intra-hospitalières (SU)", options:[{text:"Un établissement, siège d'un SU, doit posséder un laboratoire de biologie en son sein",correct:false},{text:"Un établissement, siège d'un SU, doit posséder un scanner en son sein",correct:false},{text:"Le temps de passage est un indicateur qui permet, seul, de juger de la fluidité d'un SU",correct:false},{text:"Les difficultés d'hospitalisation d'aval du SU sont corrélées au taux d'occupation des lits de l'établissement",correct:true},{text:"Un établissement, siège d'un SU, doit posséder un poste de radiologie en son sein",correct:true}]},
+  { category:"ORGANISATION INTRA HOSPITALIERE", text:"Concernant l'organisation intra-hospitalière des urgences", options:[{text:"La structure des urgences doit assurer les éventuels transferts ou le retour à domicile",correct:true},{text:"L'autorisation est délivrée par le ministère de la santé",correct:false},{text:"La structure des urgences doit assurer la prise en charge diagnostique et thérapeutique",correct:true},{text:"La présence d'une infirmière organisatrice (IOA) de l'accueil est une obligation légale 24 heures sur 24",correct:false},{text:"La structure des urgences doit posséder un scanner sur place",correct:false}]},
+  { category:"ORGANISATION INTRA HOSPITALIERE", text:"Concernant l'Unité d'Hospitalisation de Courte Durée (UHCD) des Urgences", options:[{text:"L'orientation des patients en hospitalisation soit de l'établissement soit par transfert est la seule possible",correct:false},{text:"Elle peut être incluse dans un autre service",correct:false},{text:"Elle peut être située à distance de la zone d'accueil",correct:true},{text:"Elle contient au moins 5 lits",correct:false},{text:"La durée de séjour doit être de moins de 48h",correct:false}]},
+  { category:"ORGANISATION INTRA HOSPITALIERE", text:"Concernant les urgences intra-hospitalières", options:[{text:"Une filière rapide de prise en charge améliore le flux des malades les plus graves",correct:true},{text:"Les malades \"psychiatriques\" doivent être accueillis dans une filière spécifiques séparée du reste des urgences",correct:false},{text:"Un psychiatre doit être présent 24h sur 24",correct:false},{text:"La filière traumatologique doit être individualisée",correct:false},{text:"Un filière rapide de prise en charge améliore le flux des malades les plus légers",correct:true}]},
+  { category:"NIVEAUX DE TRI", text:"Reconnaître les niveaux d'urgence revient à :", options:[{text:"Ajuster les effectifs à l'activité",correct:false},{text:"Orienter les AVC vers l'hôpital le plus proche",correct:false},{text:"Décider ou pas de l'intervention d'un SMUR",correct:true},{text:"Stratifier le risque de complications",correct:true},{text:"Réorienter en maison médicale de garde",correct:true}]},
+  { category:"NIVEAUX DE TRI", text:"Les soins de premiers recours concernent :", options:[{text:"La prévention primaire",correct:true},{text:"L'hospitalisation",correct:false},{text:"L'admission en EHPAD",correct:true},{text:"Le conseil du pharmacien",correct:true},{text:"La consultation du généraliste",correct:true}]},
+  { category:"NIVEAUX DE TRI", text:"Dans notre système de santé, les soins de premier recours sont assurés par :", options:[{text:"les médecins spécialistes (non généralistes)",correct:false},{text:"les médecins généralistes",correct:true},{text:"les centres de santé",correct:true},{text:"les infirmières hospitalières",correct:false},{text:"les infirmières libérales",correct:true}]},
+  { category:"NIVEAUX DE TRI", text:"Les soins sont qualifiés de 2ème recours lorsque les patients sont adressés dans le service d'urgence par :", options:[{text:"Un médecin régulateur de la permanence des soins ambulatoires",correct:true},{text:"Un médecin généraliste de garde",correct:true},{text:"Un médecin régulateur de l'aide médicale urgente",correct:true},{text:"Un médecin du SMUR",correct:true},{text:"Un médecin spécialiste (non généraliste)",correct:true}]},
+  { category:"NIVEAUX DE TRI", text:"Quel est le pourcentage approximatif de patients se présentant dans les services d'urgence pour des soins de premier recours en France ?", options:[{text:"moins de 10%",correct:false},{text:"un tiers",correct:false},{text:"la moitié",correct:false},{text:"les deux tiers",correct:true},{text:"plus de 90%",correct:false}]},
+  { category:"NIVEAUX DE TRI", text:"Dans le code de santé publique, les soins de premier recours incluent :", options:[{text:"la dispensation et l'administration des médicaments",correct:true},{text:"la prise en charge des urgences",correct:false},{text:"l'orientation dans le système de soins",correct:true},{text:"la prévention, le dépistage, le diagnostic, le traitement et le suivi des patients",correct:true},{text:"l'éducation pour la santé",correct:true}]},
+  { category:"RAISONNEMENT MÉDICAL EN MU", text:"Comment se nomme le fait de négliger les informations qui contredisent une hypothèse initiale et à considérer plutôt les informations confirmatoires ?", options:[{text:"Le biais de confirmation",correct:true},{text:"Le biais de disponibilité",correct:false},{text:"Le biais d'ancrage",correct:false},{text:"Le biais d'omission",correct:false},{text:"Le biais de représentativité",correct:false}]},
+  { category:"RAISONNEMENT MÉDICAL EN MU", text:"Le rapport de vraisemblance positif (RV+ ou LR+) d'un test biologique", options:[{text:"est >10 pour le test \"hyperleucocytose à PNN\" dans la suspicion d'appendicite",correct:false},{text:"dépend de la prévalence de la pathologie étudiée",correct:false},{text:"indique dans quelle mesure un test positif augmente la probabilité de la pathologie étudiée",correct:true},{text:"témoigne d'un apport diagnostique très élevée s'il est >10",correct:true},{text:"permet de calculer la probabilité post-test de la pathologie étudiée",correct:true}]},
+  { category:"RAISONNEMENT MÉDICAL EN MU", text:"La valeur prédictive positive d'un test biologique (VPP)", options:[{text:"est plus élevée si la prévalence de la pathologie étudiée est haute",correct:true},{text:"est la probabilité d'avoir un test positif quand on est malade",correct:false},{text:"est la probabilité d'être malade si le test est positif",correct:true},{text:"est plus élevée si la prévalence de la pathologie étudiée est faible",correct:false},{text:"est le rapport entre les vrais positifs et les vrais positifs + faux positifs",correct:true}]},
+  { category:"RAISONNEMENT MÉDICAL EN MU", text:"Un bilan biologique est indiqué aux urgences:", options:[{text:"Pour confirmer certaines hypothèses diagnostiques",correct:true},{text:"Pour tout patient médical",correct:false},{text:"Pour toute douleur thoracique",correct:false},{text:"Pour éliminer certaines hypothèses diagnostiques",correct:true},{text:"pour un abcès axillaire",correct:false}]},
+  { category:"RAISONNEMENT MÉDICAL EN MU", text:"Pour créer et tester un score il faut", options:[{text:"le tester dans une autre population que celle sur laquelle il a été validé",correct:true},{text:"utiliser une cohorte de dérivation pour la validation externe",correct:false},{text:"utiliser une cohorte de dérivation pour en trouver les composantes",correct:true},{text:"utiliser une cohorte de validation pour la validation interne",correct:false},{text:"trouver des variables indépendamment associées au critère",correct:true}]},
+  { category:"RAISONNEMENT MÉDICAL EN MU", text:"L'aire sous la courbe ROC d'un score", options:[{text:"permet d'estimer la discrimination globale",correct:true},{text:"dépend de la prévalence de la maladie",correct:false},{text:"permet de trouver un seuil optimal",correct:true},{text:"permet d'estimer la sensibilité",correct:false},{text:"permet d'estimer la spécificité",correct:false}]},
+  { category:"STATUT DES PRATICIENS", text:"Concernant le statut de praticien hospitalier", options:[{text:"Un PH qui devient chef de service change de statut",correct:false},{text:"Seuls les candidats reçus au concours de PH peuvent s'inscrire au Conseil de l'Ordre",correct:false},{text:"La nomination d'un PH se fait sous la signature du Ministre de la Santé",correct:false},{text:"Un PH est embauché dans un hôpital sur proposition du chef de pôle et signature du Directeur de l'hôpital",correct:true},{text:"Ce statut est réservé aux anesthésistes réanimateurs et aux urgentistes",correct:false}]},
+  { category:"STATUT DES PRATICIENS", text:"Le poste d'assistant des hôpitaux", options:[{text:"Comprend une part d'activité enseignement et recherche",correct:false},{text:"Est proposé pour 1 ou 2 ans",correct:true},{text:"Est un poste de chef de clinique",correct:false},{text:"Est un poste titulaire",correct:false},{text:"Est financé par l'ARS",correct:false}]},
+  { category:"STATUT DES PRATICIENS", text:"Les postes universitaires", options:[{text:"Donnent aussi droit à des RTT",correct:false},{text:"Sont tous des postes titulaires",correct:false},{text:"Sont financés par l'université",correct:true},{text:"Comportent 1/3 de leur temps dédié à la recherche",correct:false},{text:"Comportent 1/3 de leur temps dédié à l'enseignement",correct:false}]},
+  { category:"STATUT DES PRATICIENS", text:"Parmi les postes suivants, lesquels sont considérés comme des postes titulaires ?", options:[{text:"Chef de clinique assistant",correct:false},{text:"Assistant",correct:false},{text:"MCU PH",correct:true},{text:"Praticien hospitalier",correct:true},{text:"Praticien hospitalier contractuel",correct:false}]},
+  { category:"STATUT DES PRATICIENS", text:"Le concours de Praticien Hospitalier (PH)", options:[{text:"Est le seul moyen d'acquérir un statut de PH",correct:true},{text:"Est organisé annuellement",correct:true},{text:"Se passe dans sa faculté d'origine",correct:false},{text:"Comporte forcément un entretien avec le jury",correct:true},{text:"Comporte forcément un cas clinique (sur une pathologie dans la spécialité concernée)",correct:false}]},
+  { category:"CODAGE MÉDICAL", text:"La CIM 10 :", options:[{text:"Est une classification des maladies par spécialité d'organe",correct:true},{text:"Existe sous forme de classification pronostique",correct:false},{text:"Permet de juger de la consommation de ressources aux Urgences",correct:false},{text:"Comporte environ 2 000 items",correct:false},{text:"Est mise à jour chaque année en fonction des avancées de la recherche médicale",correct:false}]},
+  { category:"CODAGE MÉDICAL", text:"Le résumé de passage aux urgences (RPU) est transmis :", options:[{text:"Aux services épidémiologiques nationaux",correct:true},{text:"Au médecin traitant du patient",correct:false},{text:"Au service hospitalier qui accueille le patient en cas d'hospitalisation",correct:false},{text:"A l'ARS de Région",correct:true},{text:"Au Directeur de l'hôpital",correct:false}]},
+  { category:"CODAGE MÉDICAL", text:"Le codage GEMSA :", options:[{text:"A pour but de comparer la charge de travail entre des services d'urgence",correct:true},{text:"Comprend des items tous « distinctement séparés »",correct:false},{text:"Décrit la gravité du malade à l'arrivée aux Urgences",correct:false},{text:"Prend en compte la consommation de ressources aux urgences",correct:true},{text:"Peut être réalisé en SMUR aussi bien qu'aux Urgences",correct:false}]},
+  { category:"CODAGE MÉDICAL", text:"Le codage « CCMU » :", options:[{text:"Peut être réalisé en SMUR aussi bien qu'aux Urgences",correct:true},{text:"A pour but de comparer la charge de travail entre des services d'urgence",correct:true},{text:"Comprend des items tous « distinctement séparés »",correct:false},{text:"Décrit la gravité du malade à l'arrivée aux Urgences",correct:true},{text:"Prend en compte la consommation de ressources aux urgences",correct:true}]},
+  { category:"CODAGE MÉDICAL", text:"RPU signifie :", options:[{text:"Récapitulatif Post-Urgence",correct:false},{text:"Recensement de la Pertinence des Urgences",correct:false},{text:"Répertoire Public des Urgences",correct:false},{text:"Recueil Prospectif aux Urgences",correct:false},{text:"Résumé de Passage aux Urgences",correct:true}]},
+  { category:"RESPONSABILITÉ", text:"Concernant l'organisation du système judiciaire français :", options:[{text:"Une décision du Tribunal Administratif peut être contestée en appel",correct:true},{text:"En cas de jugement annulé par une Cour de Cassation, le plaignant est débouté.",correct:false},{text:"Il existe une chambre d'appel quelle que soit l'infraction initiale",correct:false},{text:"La Cour d'Assise est un tribunal pénal",correct:true},{text:"Une décision disciplinaire ordinale peut être contestée en appel",correct:true}]},
+  { category:"RESPONSABILITÉ", text:"Le Conseil de l'Ordre des Médecins dispose d'une chambre disciplinaire compétente pour juger :", options:[{text:"Une plainte d'un patient envers une société d'ambulances",correct:false},{text:"Une plainte d'un patient envers un personnel paramédical",correct:false},{text:"Une plainte d'un patient envers un médecin hospitalier",correct:true},{text:"Une plainte d'un patient envers son médecin traitant",correct:true},{text:"Une plainte d'un praticien envers un autre praticien",correct:true}]},
+  { category:"RESPONSABILITÉ", text:"Un patient qui s'estime victime d'une erreur de diagnostic dans un hôpital public peut saisir :", options:[{text:"Le Conseil de l'Ordre des médecins",correct:true},{text:"Le médiateur de la république",correct:false},{text:"Le Tribunal pénal",correct:true},{text:"Le Tribunal civil",correct:false},{text:"Le Tribunal administratif",correct:true}]},
+  { category:"RESPONSABILITÉ", text:"Un patient mécontent de sa prise en charge aux Urgences d'un hôpital public peut :", options:[{text:"S'adresser au Conseil de l'Ordre des médecins",correct:true},{text:"Faire déposer plainte par une association de patients",correct:false},{text:"Faire publier un récit des faits dans un journal",correct:true},{text:"Déposer une plainte au Tribunal administratif",correct:true},{text:"S'adresser au Directeur de l'hôpital",correct:true}]},
+  { category:"RELATION MÉDECIN PATIENT", text:"Concernant l'annonce d'un décès à la famille, que faites-vous et/ou que dites-vous ?", options:[{text:"Vous dites « nous sommes arrivés trop tard »",correct:false},{text:"Vous dites « votre mari n'est plus, il nous a quitté ».",correct:false},{text:"Vous dites « il était en arrêt cardiorespiratoire, il n'a pu être réanimé »",correct:false},{text:"Vous dites « votre mari, votre père est mort »",correct:true},{text:"Vous sortez de l'appartement et vous annoncez le décès sur le palier",correct:false}]},
+  { category:"RELATION MÉDECIN PATIENT", text:"Quels mécanismes de défense sont développés par le médecin qui minimise les résultats biologiques au patient ?", options:[{text:"la fuite en avant",correct:false},{text:"la rationalisation",correct:true},{text:"la fausse assurance",correct:true},{text:"le mensonge",correct:true},{text:"la banalisation",correct:true}]},
+  { category:"MAUVAISE NOUVELLE", text:"A propos de l'annonce d'une mauvaise nouvelle, quel(s) principe(s) doit(doivent) être obligatoirement respecté(s) ?", options:[{text:"proposer au patient d'être accompagné si cela est possible",correct:false},{text:"même si le temps est très court l'annonce doit être faîte",correct:false},{text:"une seule personne doit faire l'annonce",correct:true},{text:"annoncer le diagnostic dès qu'il est suspecté",correct:false},{text:"informer le patient précocement",correct:false}]},
+  { category:"MAUVAISE NOUVELLE", text:"A propos de l'annonce d'une mauvaise nouvelle, quelle(s) étape(s) doit(doivent) être respecté(s) ?", options:[{text:"avoir des mouchoirs à disposition",correct:true},{text:"associer le patient aux décisions à prendre",correct:true},{text:"ne pas hésiter à utiliser des termes techniques",correct:false},{text:"s'installer dans un endroit le plus calme possible",correct:true},{text:"ne pas montrer les preuves du diagnostic (scanner par exemple)",correct:false}]},
+  { category:"CULTURE SÉCURITÉ ERREURS", text:"Pour limiter le risque d'erreur, on peut recommander", options:[{text:"De limiter au maximum les transmission d'informations aux autres médecins",correct:false},{text:"D'utiliser des protocoles pour les transmissions médicales",correct:true},{text:"De respecter le temps de travail maximum",correct:true},{text:"D'utiliser des checklistes pour les procédures à risque",correct:true},{text:"De limiter la part informatique dans notre activité médicale",correct:false}]},
+  { category:"CULTURE SÉCURITÉ ERREURS", text:"Un événement indésirable", options:[{text:"Peut être évitable",correct:true},{text:"Est forcément associé à un dommage corporel",correct:false},{text:"Est la conséquence d'une faute médicale",correct:false},{text:"A forcément touché le patient",correct:false},{text:"Peut être la conséquence d'une erreur médicale",correct:true}]},
+  { category:"GESTION STRUCTURE URGENCE", text:"La surcharge de la structure d'urgence (SU) peut avoir pour conséquences :", options:[{text:"Une augmentation de la morbidité des patients consultants en SU",correct:true},{text:"Une augmentation de la mortalité des patients consultants en SU",correct:true},{text:"Une augmentation des sorties contre avis médical à partir de la SU",correct:true},{text:"Une diminution des sorties contre avis médical à partir de la SU",correct:false},{text:"Une augmentation de la morbidité des patients rentrant à domicile à partir de la SU",correct:true}]},
+  { category:"GESTION STRUCTURE URGENCE", text:"Les patients en situation de boarding sont :", options:[{text:"Des patients admis en structure des urgences (SU), dont la prise en charge en SU est terminée, mais qui restent dans les locaux de la SU",correct:true},{text:"Des patients sous la responsabilité des médecins urgentistes",correct:true},{text:"Des patients en attente d'un lit d'hospitalisation",correct:true},{text:"Des patients de médecine hospitalisés dans des services de chirurgie",correct:false},{text:"Des patients en attente d'être pris en charge par un urgentiste en SU",correct:false}]},
+  { category:"GESTION STRUCTURE URGENCE", text:"Quelles sont les causes possibles de la surcharge de la structure d'urgence (SU)", options:[{text:"Faible nombre de lits d'hospitalisation disponibles",correct:true},{text:"Organisation de l'hospitalisation programmée inadaptée",correct:true},{text:"Refus des services à accueillir le patient",correct:true},{text:"Nombre d'entrées en SU trop important",correct:true},{text:"Délai important d'obtention des examens paracliniques",correct:true}]},
+  { category:"GESTION STRUCTURE URGENCE", text:"Quelles sont les solutions possibles de la surcharge de la structure d'urgence (SU) :", options:[{text:"Faciliter l'accès externe aux spécialistes et au plateau technique",correct:true},{text:"Aider au maintien à domicile des patients fragiles",correct:true},{text:"Créer un circuit court",correct:true},{text:"Suivre un tableau de bord d'indicateurs",correct:true},{text:"Favoriser une régulation médico-administrative",correct:true}]},
+  { category:"RECOMMANDATIONS", text:"A propos du niveau des recommandations, quelle(s) est(sont) l'(les) affirmation(s) qui s'applique(nt) à une recommandation de classe II ?", options:[{text:"Les données des études supportent l'intérêt du traitement, et il est recommandé de l'appliquer",correct:false},{text:"Les données des études sont en défaveur du traitement, et il est recommandé de ne pas l'appliquer",correct:false},{text:"Les données des études sont limitées ou divergentes sur l'intérêt du traitement, et il est suggéré de l'appliquer",correct:true},{text:"La recommandation est basée sur plusieurs études randomisées de bonne qualité méthodologiques",correct:false},{text:"La recommandation vise à rationaliser les dépenses de santé",correct:false}]},
+  { category:"RECOMMANDATIONS", text:"Il est possible d'accéder aux recommandations en Médecine d'Urgence par les moyens suivants :", options:[{text:"Le site de la Haute Autorité de Santé",correct:true},{text:"Le site de la Société Française de Médecine d'Urgence si on n'est pas membre de la SFMU",correct:true},{text:"La Cochrane library via le site de la SFMU si on est membre",correct:true},{text:"Des sites spécifiques comme SUMSearch 2",correct:true},{text:"PubMed en utilisant un filtre",correct:true}]},
+  { category:"EBM", text:"Concernant l'ordre chronologique des étapes de la recherche expérimentale, veuillez indiquer la proposition exacte :", options:[{text:"Construction d'une étude – Questionnement – Réalisation – Publication – Interprétation",correct:false},{text:"Réalisation – Construction – Questionnement – Interprétation – Publication",correct:false},{text:"Questionnement et formulation des hypothèses – Construction de l'étude – Réalisation de l'expérience – Interprétation des résultats – Publication d'un article original",correct:true},{text:"Construction – Questionnement – Réalisation – Publication – Interprétation",correct:false},{text:"Questionnement – Réalisation – Construction – Publication – Interprétation",correct:false}]},
+  { category:"EBM", text:"Parmi les études suivantes, lesquelles appartiennent au champ de l'épidémiologie ?", options:[{text:"Étude de cohorte exposée / non-exposée",correct:true},{text:"Étude du médicament de phase 2",correct:false},{text:"Série de cas",correct:true},{text:"Étude transversale",correct:true},{text:"Étude d'analyse de décision",correct:false}]},
+  { category:"EBM", text:"Parmi les études suivantes, lesquelles sont de nature « interventionnelle » ?", options:[{text:"Essai clinique randomisé en plan factoriel",correct:true},{text:"Étude d'évaluation d'un examen diagnostique",correct:true},{text:"Étude de cohorte",correct:false},{text:"Audit de pratique",correct:false},{text:"Étude cas témoins",correct:false}]},
+  { category:"DEONTOLOGIE", text:"Le secret médical :", options:[{text:"Est une notion ancienne, déjà évoquée dans le serment d'Hippocrate",correct:true},{text:"Peut entraîner, s'il est violé, une condamnation au Tribunal civil avec dommages et intérêts et même au pénal",correct:true},{text:"Est opposable aux enfants d'un patient",correct:true},{text:"Peut être opposé à un malade atteint d'une maladie grave pour limiter son angoisse",correct:false},{text:"Peut être partagé entre plusieurs médecins impliqués dans le soin d'un patient",correct:true}]},
+  { category:"DEONTOLOGIE", text:"Le consentement aux soins :", options:[{text:"Est implicite à partir du moment où un patient fait appel à un médecin",correct:false},{text:"Relève de la personne de confiance, ou des proches, si le patient est incapable de s'exprimer",correct:true},{text:"Permet d'inclure le patient dans un protocole de recherche, s'il est directement lié aux soins",correct:false},{text:"Engage la responsabilité du patient à partir du moment où il a donné son accord pour une thérapeutique",correct:false},{text:"Est l'équivalent d'un contrat au plan juridique",correct:false}]},
+  { category:"DEONTOLOGIE", text:"Concernant l'information donnée aux patients :", options:[{text:"Elle doit être autant que possible délivrée en présence des proches",correct:false},{text:"En cas de plainte du patient, seuls les éléments écrits dans le dossier du patient seront pris en compte par le juge",correct:false},{text:"Elle peut être incomplète en cas de pathologie nécessitant un traitement urgent",correct:true},{text:"Elle a pour but d'entraîner leur adhésion aux soins proposés par le praticien",correct:true},{text:"Aux Urgences, il est largement préférable de ne pas évoquer les diagnostics associés à un pronostic potentiellement fatal",correct:false}]},
+  { category:"DEONTOLOGIE", text:"Parmi les dérogations au secret médical, on peut retenir :", options:[{text:"La nécessité d'informer les parents pour un enfant de moins de 10 ans",correct:true},{text:"En cas de blessure par balle",correct:false},{text:"Une maltraitance commise sur un patient vulnérable",correct:true},{text:"Pour les patients présentant un coma dans des circonstances mal élucidées",correct:false},{text:"Pour la déclaration aux autorités de santé d'une tuberculose",correct:true}]},
+  { category:"DÉTRESSES GÉNÉRALES", text:"A propos du choc hypovolémique :", options:[{text:"Le premier traitement du choc hypovolémique est la noradrénaline",correct:false},{text:"Il correspond à une baisse brutale d'environ 20 % de la masse sanguine totale",correct:false},{text:"La pression artérielle reste normale jusqu'à une baisse de la volémie d'au moins 30%",correct:true},{text:"La fréquence cardiaque augmente dès 10% de baisse de la volémie",correct:true},{text:"La fréquence cardiaque diminue dès 10% de baisse de la volémie",correct:false}]},
+  { category:"DÉTRESSES GÉNÉRALES", text:"Concernant l'anaphylaxie :", options:[{text:"Il s'agit d'une réaction immunologique entraînant une vasoconstriction",correct:false},{text:"On injecte de l'adrénaline dès l'atteinte cutanéo-muqueuse",correct:false},{text:"Le traitement est l'adrénaline en intramusculaire à 1 mg",correct:false},{text:"Le grade 1 ne concerne que les réactions cutanéo-muqueuses et est d'installation progressive",correct:false},{text:"On injecte de l'adrénaline lors d'une atteinte respiratoire ou cardiovasculaire ou digestive",correct:true}]},
+  { category:"DÉTRESSES GÉNÉRALES", text:"La confusion mentale :", options:[{text:"Elle peut se présenter sous une forme stuporeuse ou sous une forme agitée",correct:true},{text:"Elle correspond à un coma peu profond",correct:true},{text:"Elle est associée dans l'ensemble aux mêmes pathologies que les comas",correct:true},{text:"Doit faire rechercher une étiologie psychiatrique",correct:false},{text:"Elle est de diagnostic difficile chez les patients déments",correct:true}]},
+  { category:"DÉTRESSES GÉNÉRALES", text:"Selon la définition sémiologique « princeps », un patient dans le coma :", options:[{text:"Ne respire pas",correct:false},{text:"Ne parle pas",correct:true},{text:"Ne bouge pas volontairement les membres",correct:true},{text:"Ne répond pas aux ordres simples",correct:true},{text:"A les yeux fermés",correct:true}]},
+  { category:"CRITÈRES DE GRAVITÉ", text:"A propos des toxidromes, quelle(s) est(sont) la(les) proposition(s) exacte(s) ?", options:[{text:"ils peuvent être modifiés lors d'une cointoxication",correct:true},{text:"leur identification peut dépendre de la dose ingérée",correct:true},{text:"la reconnaissance d'un toxidrome impose la réalisation d'analyses biologiques",correct:false},{text:"le toxidrome aux opiacés est caractérisé par un myosis et une bradypnée",correct:true},{text:"le toxidrome sérotoninergique est caractérisé entre autres par une hypertonie, une confusion et des sueurs",correct:true}]},
+  { category:"CRITÈRES DE GRAVITÉ", text:"Quel est LE biomarqueur recommandé pour les suspicions de SCA non ST+ ?", options:[{text:"la troponine conventionnelle",correct:false},{text:"les CPK",correct:false},{text:"la myoglobine associée à la troponine conventionnelle",correct:false},{text:"l'association : copeptine et myoglobine",correct:false},{text:"la troponine hypersensible",correct:true}]},
+  { category:"CRITÈRES DE GRAVITÉ", text:"Concernant la douleur thoracique aux urgences, quelles sont les propositions vraies ?", options:[{text:"L'embolie pulmonaire avec état de choc est aussi fréquente que le SCA ST+",correct:false},{text:"Une élévation de troponine hypersensible est synonyme de IDM par obstruction coronarienne",correct:false},{text:"La douleur thoracique n'est pas toujours présente en cas de tamponnade",correct:true},{text:"La péricardite sèche est asymptomatique",correct:false},{text:"La prévalence du SCA en cas de douleur thoracique aux urgences est de 1/3 des cas",correct:false}]},
+  { category:"CRITÈRES DE GRAVITÉ", text:"Un cœur pulmonaire aigu à l'échocardiographie est défini par :", options:[{text:"la présence d'une dilatation ventriculaire droite",correct:true},{text:"la présence d'un septum paradoxal",correct:true},{text:"la présence d'une dilatation ventriculaire gauche",correct:false},{text:"la présence d'une dysfonction ventriculaire gauche sévère",correct:false},{text:"la présence d'une insuffisance aortique sévère",correct:false}]},
+  { category:"VOIES D'ABORD", text:"Le recours à l'échographie est, pour la mise en place d'un abord vasculaire en urgence :", options:[{text:"obligatoire pour toute voie veineuse centrale chez l'enfant",correct:true},{text:"conseillé pour toute voie artérielle chez l'adulte",correct:true},{text:"conseillé pour toute voie intra-osseuse chez l'enfant",correct:false},{text:"obligatoire pour toute voie veineuse périphérique chez l'adulte",correct:false},{text:"obligatoire pour toute voie veineuse centrale chez l'adulte",correct:true}]},
+  { category:"VOIES D'ABORD", text:"En urgence, chez l'adulte, lorsqu'un abord veineux est nécessaire, il convient de privilégier :", options:[{text:"l'abord veineux intra-cardiaque",correct:false},{text:"l'abord veineux périphérique",correct:true},{text:"l'abord veineux intra-osseux",correct:false},{text:"l'abord veineux central",correct:false},{text:"l'abord intramusculaire",correct:false}]},
+  { category:"VENTILATION", text:"A propos de la ventilation manuelle au masque, dans le cadre d'un ACR :", options:[{text:"La fréquence d'insufflation idéale est de 15 par minutes",correct:false},{text:"Le volume d'insufflation idéal est de l'ordre de 1000-1500mL",correct:false},{text:"Le volume d'insufflation idéal est de 400-500mL",correct:true},{text:"La fréquence d'insufflation idéale est de 10 par minutes",correct:true},{text:"La fréquence d'insufflation idéale est de 2 par cycle de 30 compressions thoraciques",correct:true}]},
+  { category:"VENTILATION", text:"Quelles sont les indications recommandées pour la VNI ?", options:[{text:"Pneumopathie",correct:false},{text:"Insuffisance cardiaque en détresse respiratoire et hémodynamique",correct:false},{text:"Œdème aigue du poumon",correct:true},{text:"Bronchopneumopathie chronique obstructive en décompensation hypercapnique",correct:true},{text:"Trouble ventilatoire à type d'atélectasie",correct:false}]},
+  { category:"ANESTHÉSIE", text:"Concernant l'intubation dite en séquence rapide :", options:[{text:"Elle est réalisée avec l'association : hypnotique-curare-morphinique",correct:false},{text:"Le curare est injecté 1 minute avant l'hypnotique",correct:false},{text:"Le curare recommandé en cas de contre indication à la succinylcholine est le tracrium",correct:false},{text:"La posologie de succinylcholine est de 1mg/kg du poids idéal",correct:false},{text:"La kétamine peut être utilisée comme hypnotique à la posologie de 2 à 3mg/kg",correct:true}]},
+  { category:"ANESTHÉSIE", text:"En médecine d'urgence parmi les critères prédictifs d'une intubation difficile, on retrouve :", options:[{text:"L'arrêt cardiaque comme indication d'intubation",correct:false},{text:"L'antécédent de néoplasie ORL",correct:true},{text:"L'âge supérieur à 75 ans",correct:false},{text:"L'antécédent d'asthme",correct:false},{text:"L'obésité",correct:true}]},
+  { category:"ANESTHÉSIE", text:"Concernant la capnographie :", options:[{text:"Elle n'est pas utile chez l'enfant",correct:false},{text:"Elle permet de vérifier le caractère endotrachéal de l'intubation",correct:true},{text:"Il faut visualiser au moins 4 à 5 cycles de CO2 expiré pour affirmer l'intubation trachéale",correct:true},{text:"Elle permet de dépister une intubation sélective",correct:true},{text:"Elle consiste à mesurer le taux de CO2 inspiré",correct:false}]},
+  { category:"TRAUMATOLOGIE", text:"Concernant les immobilisations rigides, quelle(s) est(sont) la(les) proposition(s) vraie(s) ?", options:[{text:"Pour immobiliser un membre avec un œdème important il est préférable d'utiliser du plâtre.",correct:true},{text:"Le trempage de la résine et du plâtre peut s'effectuer dans une eau chaude (>25°C).",correct:false},{text:"Le plâtre assure un moulage plus précis que la résine",correct:true},{text:"Le temps de séchage est plus rapide pour la résine",correct:false},{text:"Le plâtre se rigidifie plus rapidement que la résine",correct:false}]},
+  { category:"TRAUMATOLOGIE", text:"De garde au SMUR, vous décidez d'effectuer une extraction d'urgence d'un véhicule en feu. Quelles sont les techniques adaptées ?", options:[{text:"Traction par les chevilles",correct:false},{text:"Traction par poignet et cheville homolatéraux",correct:false},{text:"Traction par les poignets",correct:true},{text:"Traction sous les aisselles",correct:true},{text:"Traction par les vêtements au niveau des épaules",correct:false}]},
+  { category:"TRAUMATOLOGIE", text:"Parmi ces luxations lesquelles peuvent être réduites par un urgentiste en première intention ?", options:[{text:"Luxation postérieure",correct:false},{text:"Luxation antérieure",correct:true},{text:"Luxation avec fracture de la tête humérale",correct:false},{text:"Luxation erecta",correct:false},{text:"Luxation datant de plus de 24 heures",correct:false}]},
+  { category:"ÉCHOGRAPHIE", text:"Coupe échographique et mesure de la veine cave inférieure :", options:[{text:"il est indispensable de visualiser l'abouchement de la veine cave inférieure dans l'oreillette droite",correct:true},{text:"pour visualiser la VCI, la sonde échographique est placée de façon sagittale repère vers les pieds du patient",correct:false},{text:"la coupe échographique permettant de visualiser la veine cave inférieure est obtenue à partir d'une coupe en zone sous costale",correct:true},{text:"la mesure de la veine cave inférieure se réalise à l'aide du mode TM à 5 centimètres de l'abouchement dans l'oreillette droite",correct:false},{text:"la mesure de la veine cave inférieure nécessite que la ligne de tir soit perpendiculaire à cette dernière",correct:true}]},
+  { category:"ÉCHOGRAPHIE", text:"Chez un patient présentant une douleur thoracique suspect de péricardite, à l'échographie cardiaque :", options:[{text:"la coupe sous-costale est une coupe de référence",correct:true},{text:"l'absence d'épanchement péricardique élimine le diagnostic",correct:false},{text:"en parasternale, il est visualisé entre le péricarde et l'aorte thoracique descendante",correct:true},{text:"en cas de tamponnade, les cavités droites sont comprimées",correct:true},{text:"l'épanchement est habituellement abondant",correct:false}]},
+  { category:"ÉCHOGRAPHIE", text:"Dans un état de choc, quels signes échocardiographiques sont en faveur d'une tamponnade cardiaque ?", options:[{text:"Des signes de compressions des cavités droites",correct:true},{text:"Une veine cave inférieure collabée à l'inspiration",correct:false},{text:"Un épanchement péricardique abondant",correct:false},{text:"Un 'Swinging heart'",correct:false},{text:"Une veine cave inférieure augmentée de diamètre",correct:true}]},
+  { category:"ÉCHOGRAPHIE", text:"Quels signes échocardiographiques orientent le diagnostic vers une hypovolémie ?", options:[{text:"Un septum paradoxal",correct:false},{text:"Une veine cave inférieure augmentée de diamètre",correct:false},{text:"Un collapsus systolique du ventricule gauche",correct:true},{text:"Une dilatation du ventricule droit",correct:false},{text:"Une veine cave inférieure collabée à l'inspiration",correct:true}]},
+  { category:"ÉCHOGRAPHIE", text:"L'algorithme échographique en cas de détresse respiratoire aiguë (DRA) :", options:[{text:"est basé sur l'échographie pleuro-pulmonaire, l'échographie cardiaque et l'échographie de compression des 4 points",correct:true},{text:"l'échographie pleuro-pulmonaire permet le diagnostic d'exacerbation de BPCO",correct:false},{text:"l'étude échographique n'est pas suffisante, une anamnèse complète et un examen clinique ciblé sont indispensables",correct:true},{text:"est essentiellement basé sur l'échographie cardiaque",correct:false},{text:"le premier signe à rechercher est la présence d'un glissement pleural",correct:true}]},
+  { category:"ÉCHOGRAPHIE", text:"Chez le traumatisé grave en état de choc, l'échographie permet de visualiser la présence d'un épanchement sanguin :", options:[{text:"dans le péricarde (E-FAST)",correct:true},{text:"dans le péritoine (E-FAST)",correct:true},{text:"dans le rétropéritoine (E-FAST)",correct:false},{text:"dans le crâne (DTC)",correct:false},{text:"dans la plèvre (E-FAST)",correct:true}]},
+  { category:"ÉVALUATION PRATIQUES PROFESSIONNELLES", text:"Quelles sont les propositions exactes concernant l'évaluation des Pratiques Professionnelles", options:[{text:"Elle permet de mener des mesures correctives",correct:true},{text:"Elle repose sur la roue de Deming",correct:true},{text:"Elle est évaluée par l'assurance maladie",correct:false},{text:"Elle permet la mise en œuvre de recommandations de bonnes pratiques",correct:true},{text:"Elle peut être réalisée sans normes connues",correct:false}]},
+  { category:"RÉGLEMENTATION EN RECHERCHE", text:"La loi Jardé de 2012 distingue différentes catégories de recherche en fonction du risque associé qui sont :", options:[{text:"Recherche non interventionnelle",correct:true},{text:"Recherche épidémiologique",correct:false},{text:"Recherche biomédicale",correct:false},{text:"Recherche interventionnelle",correct:true},{text:"Recherche interventionnelle à risque et contrainte minime",correct:true}]},
+  { category:"RÉGLEMENTATION EN RECHERCHE", text:"Le terme « officiel » actuel pour qualifier les recherches scientifiques effectuées en médecine est :", options:[{text:"Recherche interventionnelle",correct:false},{text:"Recherche médico-sociale",correct:false},{text:"Recherche médicale",correct:false},{text:"Recherche biomédicale",correct:false},{text:"Recherche impliquant la personne humaine",correct:true}]},
+  { category:"COMMUNICATION SCIENTIFIQUE", text:"Les personnes suivantes peuvent justifier d'être co-auteur d'un article si ils ont :", options:[{text:"Uniquement obtenu les financements de l'étude",correct:false},{text:"Réalisé l'analyse statistique, écrit la partie statistique de l'article et approuvé la version finale",correct:true},{text:"Inclus la quasi-totalité des malades sans participer à l'écriture ni à la lecture de l'article",correct:false},{text:"Inclus un seul malade, relu l'article en proposant des corrections et approuvé la version finale",correct:true},{text:"Uniquement écrit l'article en entier",correct:false}]}
+];
+
+// ════════════════════════════════════
+//  STORAGE — localStorage
+// ════════════════════════════════════
+const STORE_ANNOT = 'desmu_annotations';
+const STORE_ERRORS = 'desmu_errors';
+
+function loadAnnotations() { try { return JSON.parse(localStorage.getItem(STORE_ANNOT)||'{}'); } catch(e){return{};} }
+function saveAnnotations(d) { try { localStorage.setItem(STORE_ANNOT, JSON.stringify(d)); } catch(e){} }
+function loadErrors() { try { return JSON.parse(localStorage.getItem(STORE_ERRORS)||'{}'); } catch(e){return{};} }
+function saveErrors(d) { try { localStorage.setItem(STORE_ERRORS, JSON.stringify(d)); } catch(e){} }
+
+let annotations = loadAnnotations();
+let errors = loadErrors();
+
+// ════════════════════════════════════
+//  THÈME
+// ════════════════════════════════════
+const themeToggle = document.getElementById('themeToggle');
+const html = document.documentElement;
+let isDark = (localStorage.getItem('desmu-theme')||'dark') === 'dark';
+function setTheme(dark) {
+  isDark = dark;
+  html.setAttribute('data-theme', dark?'dark':'light');
+  themeToggle.textContent = dark ? '🌙' : '☀️';
+  localStorage.setItem('desmu-theme', dark?'dark':'light');
+}
+setTheme(isDark);
+themeToggle.addEventListener('click', ()=>setTheme(!isDark));
+
+// ════════════════════════════════════
+//  SCREENS
+// ════════════════════════════════════
+const SCREENS = ['screen-home','screen-quiz','screen-errors','screen-end'];
+function showScreen(name) {
+  SCREENS.forEach(id => { document.getElementById(id).style.display = id===name?'block':'none'; });
+  window.scrollTo(0,0);
+}
+showScreen('screen-home');
+
+// ════════════════════════════════════
+//  HOME — setup
+// ════════════════════════════════════
+const LETTERS = 'ABCDE';
+const categories = [...new Set(questionsData.map(q=>q.category))];
+document.getElementById('totalHint').textContent = `(${questionsData.length} au total)`;
+updateErrorBadge();
+renderCategories();
+
+function renderCategories() {
+  const grid = document.getElementById('categoriesGrid');
+  grid.innerHTML = '';
+  categories.forEach(cat => {
+    const qs = questionsData.filter(q=>q.category===cat);
+    const catErrors = Object.entries(errors).filter(([k])=>k.startsWith(cat+'::'));
+    const errCount = catErrors.length;
+    const annotCount = Object.keys(annotations).filter(k=>k.startsWith(cat+'::')).length;
+    const btn = document.createElement('button');
+    btn.className = 'cat-card';
+    const statsHtml = errCount > 0
+      ? `<div class="cat-mini-stats"><span class="mini-badge mini-badge-bad">✗ ${errCount}</span></div>`
+      : '';
+    btn.innerHTML = `<div class="cat-card-left"><div class="cat-name">${cat}</div><div class="cat-count">${qs.length} question${qs.length>1?'s':''}</div></div>
+      <div class="cat-right">${statsHtml}<span class="cat-arrow">›</span></div>`;
+    btn.addEventListener('click', ()=>startQuiz(qs, cat));
+    grid.appendChild(btn);
+  });
+}
+
+document.getElementById('startRandomBtn').addEventListener('click', ()=>{
+  const n = parseInt(document.getElementById('randomCount').value)||10;
+  const shuffled = [...questionsData].sort(()=>Math.random()-0.5);
+  startQuiz(shuffled.slice(0, Math.min(n, questionsData.length)), 'Tirage aléatoire');
+});
+
+// ════════════════════════════════════
+//  QUIZ
+// ════════════════════════════════════
+let quiz = { questions:[], index:0, label:'', selected:new Set(), validated:false, sessionErrors:0, sessionCorrect:0 };
+
+function startQuiz(questions, label) {
+  quiz = { questions:[...questions].sort(()=>Math.random()-0.5), index:0, label, selected:new Set(), validated:false, sessionErrors:0, sessionCorrect:0 };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz.questions[quiz.index];
+  quiz.selected = new Set();
+  quiz.validated = false;
+
+  document.getElementById('quizCategory').textContent = quiz.label;
+  document.getElementById('quizProgressText').textContent = `Question ${quiz.index+1} / ${quiz.questions.length}`;
+  document.getElementById('progressBar').style.width = `${(quiz.index/quiz.questions.length)*100}%`;
+  document.getElementById('questionTypeBadge').textContent = 'QCM';
+  document.getElementById('questionText').textContent = q.text;
+
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  q.options.forEach((opt,idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}</span><span class="opt-text">${opt.text}</span><span class="opt-icon"></span>`;
+    btn.addEventListener('click', ()=>toggleOption(idx, btn));
+    list.appendChild(btn);
+  });
+
+  const corrBox = document.getElementById('correctionBox');
+  corrBox.className = 'correction-box';
+  corrBox.innerHTML = '';
+
+  // Hide annotation panel
+  document.getElementById('annotPanel').classList.remove('visible');
+  document.getElementById('annotGood').value = '';
+  document.getElementById('annotBad').value = '';
+  document.getElementById('annotSavedTag').classList.remove('show');
+
+  document.getElementById('validateBtn').disabled = true;
+  document.getElementById('validateBtn').style.display = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function toggleOption(idx, btn) {
+  if (quiz.validated) return;
+  if (quiz.selected.has(idx)) { quiz.selected.delete(idx); btn.classList.remove('selected'); }
+  else { quiz.selected.add(idx); btn.classList.add('selected'); }
+  document.getElementById('validateBtn').disabled = quiz.selected.size===0;
+}
+
+document.getElementById('validateBtn').addEventListener('click', ()=>{
+  if (quiz.selected.size===0) return;
+  quiz.validated = true;
+
+  const q = quiz.questions[quiz.index];
+  const correctSet = new Set(q.options.map((o,i)=>o.correct?i:-1).filter(i=>i>=0));
+  const selected = quiz.selected;
+  const truePos = [...selected].filter(i=>correctSet.has(i)).length;
+  const falsePos = [...selected].filter(i=>!correctSet.has(i)).length;
+  const falseNeg = [...correctSet].filter(i=>!selected.has(i)).length;
+  const isFullyCorrect = falsePos===0 && falseNeg===0;
+
+  document.querySelectorAll('.option-btn').forEach((btn,idx)=>{
+    btn.disabled = true;
+    const icon = btn.querySelector('.opt-icon');
+    const isCorrect = correctSet.has(idx);
+    const wasSelected = selected.has(idx);
+    if (isCorrect && wasSelected) { btn.classList.remove('selected'); btn.classList.add('result-correct'); icon.textContent='✓'; }
+    else if (!isCorrect && wasSelected) { btn.classList.remove('selected'); btn.classList.add('result-wrong'); icon.textContent='✗'; }
+    else if (isCorrect && !wasSelected) { btn.classList.add('result-missed'); icon.textContent='↑'; }
+  });
+
+  const corrBox = document.getElementById('correctionBox');
+  corrBox.classList.add('show');
+  if (isFullyCorrect) {
+    corrBox.classList.add('all-correct');
+    corrBox.innerHTML = '<strong>✓ Parfait !</strong> Toutes les bonnes réponses cochées, aucune mauvaise.';
+    quiz.sessionCorrect++;
+  } else if (truePos===0 && falseNeg===correctSet.size) {
+    corrBox.classList.add('all-wrong');
+    corrBox.innerHTML = `<strong>✗ Raté.</strong> Aucune bonne réponse sélectionnée.`;
+    quiz.sessionErrors++;
+  } else {
+    corrBox.classList.add('partial');
+    const parts=[];
+    if(falsePos>0) parts.push(`${falsePos} mauvaise${falsePos>1?'s':''} réponse${falsePos>1?'s':''} cochée${falsePos>1?'s':''} <span style="color:var(--wrong)">✗</span>`);
+    if(falseNeg>0) parts.push(`${falseNeg} bonne${falseNeg>1?'s':''} réponse${falseNeg>1?'s':''} manquée${falseNeg>1?'s':''} <span style="color:var(--partial)">↑</span>`);
+    corrBox.innerHTML = `<strong>⚠ Incomplet.</strong> ${parts.join(' · ')}.`;
+    quiz.sessionErrors++;
+  }
+
+  // Record error if not fully correct
+  if (!isFullyCorrect) {
+    const errKey = `${q.category}::${q.text.substring(0,60)}`;
+    errors[errKey] = {
+      category: q.category,
+      questionText: q.text,
+      options: q.options,
+      chosenIndices: [...selected],
+      correctIndices: [...correctSet],
+      timestamp: Date.now()
+    };
+    saveErrors(errors);
+    updateErrorBadge();
+  }
+
+  // Show annotation panel with existing data
+  const annotKey = `${q.category}::${q.text.substring(0,60)}`;
+  const existingAnnot = annotations[annotKey]||{};
+  document.getElementById('annotGood').value = existingAnnot.good||'';
+  document.getElementById('annotBad').value = existingAnnot.bad||'';
+  document.getElementById('annotPanel').classList.add('visible');
+  if (existingAnnot.good||existingAnnot.bad) document.getElementById('annotSavedTag').classList.add('show');
+
+  document.getElementById('validateBtn').style.display = 'none';
+  document.getElementById('nextBtn').style.display = '';
+  document.getElementById('nextBtn').textContent =
+    quiz.index+1 < quiz.questions.length ? 'Question suivante →' : 'Terminer la série ✓';
+
+  window.scrollTo({top:document.getElementById('correctionBox').offsetTop-80, behavior:'smooth'});
+});
+
+function saveAnnotation() {
+  const q = quiz.questions[quiz.index];
+  const annotKey = `${q.category}::${q.text.substring(0,60)}`;
+  const good = document.getElementById('annotGood').value.trim();
+  const bad = document.getElementById('annotBad').value.trim();
+  if (good||bad) { annotations[annotKey]={good,bad,timestamp:Date.now()}; saveAnnotations(annotations); }
+  else { delete annotations[annotKey]; saveAnnotations(annotations); }
+  const tag = document.getElementById('annotSavedTag');
+  tag.classList.add('show');
+  setTimeout(()=>tag.classList.remove('show'), 2000);
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  quiz.index++;
+  if (quiz.index>=quiz.questions.length) showEnd();
+  else { renderQuestion(); window.scrollTo(0,0); }
+});
+
+// ════════════════════════════════════
+//  END
+// ════════════════════════════════════
+function showEnd() {
+  document.getElementById('progressBar').style.width='100%';
+  const total = quiz.questions.length;
+  const correct = quiz.sessionCorrect;
+  const wrong = quiz.sessionErrors;
+  const partial = total - correct - wrong;
+
+  document.getElementById('endIcon').textContent = correct===total ? '🏆' : correct>total/2 ? '✅' : '📚';
+  document.getElementById('endScore').innerHTML = `
+    <div class="end-score-item"><div class="end-score-num good">${correct}</div><div class="end-score-lbl">Parfaites</div></div>
+    <div class="end-score-item"><div class="end-score-num partial">${partial}</div><div class="end-score-lbl">Partielles</div></div>
+    <div class="end-score-item"><div class="end-score-num bad">${wrong}</div><div class="end-score-lbl">Ratées</div></div>`;
+  document.getElementById('endMessage').textContent = `Série « ${quiz.label} » — ${total} question${total>1?'s':''} répondues.`;
+  showScreen('screen-end');
+  renderCategories();
+}
+
+document.getElementById('restartBtn').addEventListener('click',()=>{ showScreen('screen-home'); renderCategories(); });
+document.getElementById('backBtn').addEventListener('click',()=>{
+  if (confirm('Quitter cette série ? Ta progression sera perdue.')) { showScreen('screen-home'); renderCategories(); }
+});
+
+// ════════════════════════════════════
+//  ERRORS SCREEN
+// ════════════════════════════════════
+let currentFilter = 'Toutes';
+
+function openErrors() {
+  currentFilter = 'Toutes';
+  renderErrorsScreen();
+  showScreen('screen-errors');
+}
+function closeErrors() { showScreen('screen-home'); renderCategories(); }
+
+function updateErrorBadge() {
+  const count = Object.keys(errors).length;
+  const badge = document.getElementById('errorBadge');
+  badge.style.display = count>0 ? 'flex' : 'none';
+  badge.textContent = count>99 ? '99+' : count;
+}
+
+function renderErrorsScreen() {
+  const allErrors = Object.entries(errors);
+  const totalCount = allErrors.length;
+  document.getElementById('errorsSubtitle').textContent = `${totalCount} erreur${totalCount!==1?'s':''} enregistrée${totalCount!==1?'s':''}`;
+
+  // Filter tabs
+  const cats = ['Toutes', ...new Set(allErrors.map(([,e])=>e.category))];
+  const filterTabs = document.getElementById('filterTabs');
+  filterTabs.innerHTML = '';
+  cats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-tab' + (cat===currentFilter?' active':'');
+    const count = cat==='Toutes' ? totalCount : allErrors.filter(([,e])=>e.category===cat).length;
+    btn.textContent = `${cat} (${count})`;
+    btn.onclick = ()=>{ currentFilter=cat; renderErrorsScreen(); };
+    filterTabs.appendChild(btn);
+  });
+
+  // Error list
+  const list = document.getElementById('errorsList');
+  if (totalCount===0) {
+    list.innerHTML = `<div class="errors-empty"><div class="big-icon">🎉</div><p>Aucune erreur pour l'instant.<br>Réponds aux questions pour voir tes erreurs ici.</p></div>`;
+    return;
+  }
+
+  const filtered = currentFilter==='Toutes' ? allErrors : allErrors.filter(([,e])=>e.category===currentFilter);
+  filtered.sort(([,a],[,b])=>b.timestamp-a.timestamp);
+
+  list.innerHTML = filtered.map(([key, err])=>{
+    const annotKey = key;
+    const annot = annotations[annotKey]||{};
+    const wrongOpts = err.chosenIndices.filter(i=>!err.correctIndices.includes(i));
+    const missedOpts = err.correctIndices.filter(i=>!err.chosenIndices.includes(i));
+    const correctOpts = err.chosenIndices.filter(i=>err.correctIndices.includes(i));
+
+    const chipsHtml = [
+      ...wrongOpts.map(i=>`<span class="error-chip chip-wrong">✗ ${LETTERS[i]}. ${err.options[i]?.text||''}</span>`),
+      ...missedOpts.map(i=>`<span class="error-chip chip-right">↑ ${LETTERS[i]}. ${err.options[i]?.text||''}</span>`),
+      ...correctOpts.map(i=>`<span class="error-chip chip-right">✓ ${LETTERS[i]}. ${err.options[i]?.text||''}</span>`)
+    ].join('');
+
+    const notesHtml = [
+      annot.bad ? `<div class="error-note error-note-bad"><span class="error-note-label">Mon erreur :</span>${annot.bad}</div>` : '',
+      annot.good ? `<div class="error-note error-note-good"><span class="error-note-label">À retenir :</span>${annot.good}</div>` : ''
+    ].join('');
+
+    return `<div class="error-card">
+      <div class="error-card-header">
+        <span class="error-cat-badge">${err.category}</span>
+        <span class="error-q-num">${new Date(err.timestamp).toLocaleDateString('fr-FR')}</span>
+      </div>
+      <div class="error-q-text">${err.questionText}</div>
+      <div class="error-chips">${chipsHtml}</div>
+      ${notesHtml ? `<div class="error-notes">${notesHtml}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function confirmClearErrors() {
+  if (confirm(`Effacer les ${Object.keys(errors).length} erreurs enregistrées ? Cette action est irréversible.`)) {
+    errors = {};
+    saveErrors(errors);
+    updateErrorBadge();
+    renderErrorsScreen();
+    renderCategories();
+  }
+}
+</script>
+</body>
+</html>
